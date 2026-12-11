@@ -287,14 +287,18 @@
   .plitem.done .plname{text-decoration:line-through;opacity:.5}
   .plitem .danger{padding:6px 9px;min-height:36px}
   .plitem .timerbtn{min-height:32px}
-  #plDays .timerbtn{flex:1;min-width:0;padding:6px 2px;font-size:11px}
+  .pldetails{flex:1;min-width:0}
+  .pldetails .plname{display:block}
+  .pldesc{font-size:12px;color:var(--muted);padding:2px 6px;outline:none;overflow-wrap:anywhere}
+  .pldesc:focus{background:var(--fld);border-radius:7px}
+  .plitem .pltime,.plitem [data-ptime]{width:110px}
   .plitem [data-ptime]{width:62px;flex:none;text-align:center;font-size:13px;opacity:.75}
 
   /* Phones: two tidy lines per item — the word stays whole on its own line */
   @media(max-width:560px){
     .plitem{flex-wrap:wrap;row-gap:8px}
     .plitem .plchk{order:1}
-    .plitem .plname{order:2;flex:1 1 calc(100% - 42px)}
+    .plitem .pldetails{order:2;flex:1 1 calc(100% - 42px)}
     .plitem .pltime,.plitem [data-ptime]{order:3}
     .plitem .spacer{order:4}
     .plitem .timerbtn[data-plmv]{order:5}
@@ -408,15 +412,17 @@
   <!-- ===== Planner ===== -->
   <div id="plView" class="hide">
     <div class="card">
-      <div class="sechead">📅 Weekly routine</div>
-      <div class="secnote">Your repeating daily schedule (Tehran time). Use <b>☀️ Daily</b> for one list that
-        repeats every single day, or pick a weekday for day-specific items.
-        Ticks only count for <b>today</b> and reset at midnight.</div>
-      <div class="row" id="plDays" style="flex-wrap:nowrap;gap:5px"></div>
+      <div class="sechead">📅 Daily routine</div>
+      <div class="secnote">One routine repeats every day (Tehran time). Ticks count for today and reset at midnight.</div>
+      <div class="secnote hide" id="plLegacyNote">Previous weekday items were initially combined into Daily. The original weekday lists remain in backups.</div>
+      <div class="row" style="margin-top:10px;justify-content:space-between;gap:8px">
+        <span class="tag t">☀️ Daily</span>
+        <button class="ghost" id="plReset">🔄 Reset to default</button>
+      </div>
     </div>
     <div class="card">
       <div class="row">
-        <input id="plTime" placeholder="Time" inputmode="numeric" maxlength="10" style="width:84px" title="Optional, e.g. 06:30"
+        <input id="plTime" placeholder="Time" maxlength="13" style="width:120px" title="Optional, e.g. 10:00-10:30"
         autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next">
         <input id="plTask" placeholder="Routine item (e.g. Gym, Read 30 min)" style="flex:1;min-width:140px"
         autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="enter">
@@ -428,11 +434,6 @@
       <div id="plList"></div>
       <div class="empty" id="plEmpty">Nothing planned for this day yet — add your routine above.</div>
       <div id="plProg"></div>
-      <div class="row" id="plCopyRow" style="margin-top:12px;gap:8px">
-        <span style="font-size:12px;color:var(--muted)">Copy this routine to:</span>
-        <select id="plCopyTo" style="flex:1;min-width:110px"></select>
-        <button class="ghost" id="plCopyBtn" style="min-width:90px">📋 Copy</button>
-      </div>
     </div>
 
     <!-- ===== Water tracker ===== -->
@@ -716,8 +717,44 @@ document.addEventListener('pointerdown',e=>{
 },true);
 
 const KEY='workout_program_v3';
+/* A fresh set of ids on every reset keeps old completion ticks separate. */
+const defaultRoutine=()=>[
+  ['10:00-10:30','Wake Up Routine','آب، شستن صورت، مرتب کردن تخت و آماده شدن'],
+  ['10:30-11:00','Breakfast','صبحانه، شیر و میوه'],
+  ['11:00-11:10','Meditation','۱۰ دقیقه مدیتیشن'],
+  ['11:10-11:20','Journal','ثبت افکار و هدف امروز'],
+  ['11:20-11:40','Sunlight','۲۰ دقیقه بیرون رفتن و نور روز'],
+  ['11:40-13:10','YouTube Production I','۹۰ دقیقه تولید محتوا، سناریو، تصاویر یا انیمیشن','اولویت اصلی'],
+  ['13:10-13:30','Break','استراحت و میان‌وعده'],
+  ['13:30-15:00','YouTube Production II','۹۰ دقیقه ادامه پروژه؛ مجموعاً ۳ ساعت','اولویت اصلی'],
+  ['15:00-15:40','Lunch & Rest','ناهار و استراحت'],
+  ['15:40-16:20','AI Learning','۴۰ دقیقه دوره و تمرین Agent','یادگیری'],
+  ['16:20-16:40','English','۲۰ دقیقه زبان'],
+  ['16:40-17:00','Mind Muscle','فعالیت مربوط به این بخش'],
+  ['17:00-18:00','Workout','تمرین Day 1 طبق برنامه ورزشی'],
+  ['18:00-18:30','Shower & Massage','دوش، استراحت و ماساژ'],
+  ['18:30-18:50','Playing Guitar','۲۰ دقیقه گیتار'],
+  ['18:50-19:00','Read One Poem','خواندن یک شعر'],
+  ['19:00-19:30','Dinner','شام و استراحت'],
+  ['19:30-22:30','Gaming & Friends','بازی با دوستان و تفریح'],
+  ['22:30-22:45','Plan Tomorrow','برنامه‌ریزی روز بعد و ثبت اتفاقات'],
+  ['22:45-00:00','Free Time & Wind Down','آماده شدن برای خواب و آرام کردن ذهن']
+].map(([time,title,description,tag])=>({id:Math.random().toString(36).slice(2,11),time,title,description,tag:tag||''}));
 const BLANK=()=>({plan:[[],[],[],[],[],[],[]],log:{},snap:{},prs:{},notes:[],
-  planner:{days:[[],[],[],[],[],[],[]],todo:[],daily:[]},rlog:{},water:{goal:8,log:{}},counters:[],session:{},done:{}});
+  planner:{days:[[],[],[],[],[],[],[]],todo:[],daily:defaultRoutine(),dailyOnly:true},rlog:{},water:{goal:8,log:{}},counters:[],session:{},done:{}});
+/* Keep old weekday lists in backups, and make their unique items accessible in
+   the single Daily list. The marker prevents re-adding items after edits. */
+function migratePlanner(planner){
+  if(planner.dailyOnly)return;
+  const seen=new Set(planner.daily.map(it=>JSON.stringify([it.time||'',it.title||'',it.description||''])));
+  planner.days.flat().forEach(it=>{
+    if(!it||typeof it!=='object')return;
+    const key=JSON.stringify([it.time||'',it.title||'',it.description||'']);
+    if(!seen.has(key)){planner.daily.push({...it});seen.add(key);}
+  });
+  planner.dailyOnly=true;
+}
+
 /* Never let damaged storage white-screen the app. If the saved data cannot be
    parsed we keep a copy under a rescue key (so nothing is silently destroyed)
    and start from a clean slate instead of throwing. */
@@ -744,15 +781,16 @@ if(!Array.isArray(db.planner.days)||db.planner.days.length!==7)db.planner.days=[
 for(let i=0;i<7;i++) if(!Array.isArray(db.planner.days[i])) db.planner.days[i]=[];
 db.planner.days.forEach(d=>d.forEach(it=>{
   it.id=it.id||(Math.random().toString(36).slice(2,9)); /* uid() is not defined yet here */
-  it.time=String(it.time==null?'':it.time).slice(0,10);
+  it.time=String(it.time==null?'':it.time).slice(0,13);
   it.title=String(it.title==null?'':it.title).slice(0,80);
 }));
 if(!Array.isArray(db.planner.daily))db.planner.daily=[];
 db.planner.daily.forEach(it=>{
   it.id=it.id||(Math.random().toString(36).slice(2,9));
-  it.time=String(it.time==null?'':it.time).slice(0,10);
+  it.time=String(it.time==null?'':it.time).slice(0,13);
   it.title=String(it.title==null?'':it.title).slice(0,80);
 });
+migratePlanner(db.planner);
 if(!Array.isArray(db.planner.todo))db.planner.todo=[];
 db.planner.todo=db.planner.todo.filter(t=>t&&typeof t==='object');
 db.planner.todo.forEach(t=>{
@@ -1262,6 +1300,7 @@ fileIn.onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileRea
     for(let i=0;i<7;i++) if(!Array.isArray(db.planner.days[i])) db.planner.days[i]=[];
     if(!Array.isArray(db.planner.todo))db.planner.todo=[];
     if(!Array.isArray(db.planner.daily))db.planner.daily=[];
+    migratePlanner(db.planner);
     if(!db.rlog||typeof db.rlog!=='object')db.rlog={};
     if(!db.water||typeof db.water!=='object'||Array.isArray(db.water))db.water={goal:8,log:{}};
     db.water.goal=Math.min(30,Math.max(1,Math.floor(+db.water.goal)||8));
@@ -1751,8 +1790,7 @@ resetLog.onclick=()=>{
 resetAll.onclick=()=>{
   if(!armAll){armAll=true;resetAll.textContent='🗑 Tap again to ERASE EVERYTHING';SFX.error();
     clearTimeout(resetAll.t);resetAll.t=setTimeout(()=>{armAll=false;resetAll.textContent='🗑 Erase everything (plan, notes, records)';},3500);return;}
-  db={plan:[[],[],[],[],[],[],[]],log:{},snap:{},prs:{},notes:[],
-    planner:{days:[[],[],[],[],[],[],[]],todo:[],daily:[]},rlog:{},water:{goal:8,log:{}},counters:[]};
+  db=BLANK();
   armAll=false;resetAll.textContent='🗑 Erase everything (plan, notes, records)';
   save();SFX.delete();toast('🗑 Everything has been erased');
 };
@@ -1853,17 +1891,9 @@ nbDel.onclick=()=>{
 };
 
 
-/* ===== Planner: weekly routine + task list =====
-   Routine items repeat every week (db.planner.days[weekday]). A tick only
-   means "done TODAY", so ticks live in db.rlog[date][itemId] and everything
-   except today's key is purged — yesterday always starts unchecked again. */
-/* plDay 0-6 = weekday, 7 = the "☀️ Every day" list (same thing every day). */
-const PDKEY='workout_plday';
-let plDay=(()=>{const raw=localStorage.getItem(PDKEY);
-  if(raw===null)return wdToday();           // first visit: land on today
-  const v=+raw; return (v>=0&&v<=7)?v:wdToday();})();
-const plSel=()=>plDay===7?(db.planner.daily||(db.planner.daily=[]))
-                        :(db.planner.days[plDay]||(db.planner.days[plDay]=[]));
+/* ===== Planner: one daily routine + task list =====
+   Ticks live in db.rlog[date][itemId] and reset at midnight. */
+const plSel=()=>db.planner.daily;
 let timeEditIx=null;   // row whose ⏰ was tapped — its time input stays open
 function gcRlog(){
   const t=todayKey();let dirty=false;
@@ -1922,43 +1952,34 @@ wtGoalDown.onclick=()=>{db.water.goal=Math.max(1,wGoal()-1);
 
 function renderPlanner(){
   gcRlog();renderWater();
-  const isT=plDay===7?true:plDay===wdToday(), items=plSel();
-  plDays.innerHTML=
-    `<button class="timerbtn ${plDay===7?'run':''}" data-plday="7" data-nosfx="1"
-      title="One list that repeats every single day">☀️ Daily</button>`+
-    NAMES.map((n,i)=>
-    `<button class="timerbtn ${i===plDay?'run':''}" data-plday="${i}" data-nosfx="1"
-      style="${i===wdToday()?'border-color:var(--accent2);':''}">${n.slice(0,3)}${i===wdToday()?' •':''}</button>`).join('');
-  plDayTitle.innerHTML=plDay===7
-    ?'☀️ Every day&rsquo;s routine <span class="tag t" style="margin-inline-start:6px">Repeats daily ✔</span>'
-    :`🕒 ${esc(NAMES[plDay])}&rsquo;s routine`+
-     (plDay===wdToday()?' <span class="tag t" style="margin-inline-start:6px">Today ✔</span>':'');
+  const items=plSel();
+  plLegacyNote.classList.toggle('hide',!db.planner.days.some(day=>day.length));
+  plDayTitle.innerHTML='☀️ Every day’s routine <span class="tag t" style="margin-inline-start:6px">Repeats daily ✔</span>';
   plList.innerHTML='';
   plEmpty.style.display=items.length?'none':'block';
-  plEmpty.textContent=plDay===7
-    ?'Nothing here yet — add what you do every single day above.'
-    :'Nothing planned for this day yet — add your routine above.';
-  renderPlCopy();
+  plEmpty.textContent='Nothing here yet — add what you do every single day above.';
   items.forEach((it,ix)=>{
-    const done=isT&&plTicked(it.id);
+    const done=plTicked(it.id);
     const row=document.createElement('div');
     row.className='plitem'+(done?' done':'');
-    row.innerHTML=`<div class="plchk ${done?'on':''} ${isT?'':'off'}" data-plchk="${ix}"
-        title="${isT?(done?'Mark not done':'Mark done'):'Ticks are only for today'}">${done?'✔':''}</div>
+    row.innerHTML=`<div class="plchk ${done?'on':''}" data-plchk="${ix}"
+        title="${done?'Mark not done':'Mark done'}">${done?'✔':''}</div>
       ${(it.time||timeEditIx===ix)
-        ?`<input class="pltime" data-i="${ix}" value="${esc(it.time||'')}" placeholder="--:--" maxlength="10"
+        ?`<input class="pltime" data-i="${ix}" value="${esc(it.time||'')}" placeholder="--:--" maxlength="13"
             autocomplete="off" spellcheck="false" enterkeyhint="done" title="Time">`
         :`<button class="timerbtn" data-ptime="${ix}" title="Add time">⏰</button>`}
-      <b class="plname" data-plname="${ix}" contenteditable="true" spellcheck="false" title="Tap to edit">${esc(it.title)}</b>
+      <div class="pldetails"><b class="plname" data-plname="${ix}" contenteditable="true" spellcheck="false" title="Tap to edit">${esc(it.title)}</b>
+      ${it.description?`<div class="pldesc" data-pldesc="${ix}" contenteditable="true" spellcheck="false" dir="auto" title="Tap to edit">${esc(it.description)}</div>`:''}
+      ${it.tag?`<span class="tag t">${esc(it.tag)}</span>`:''}</div>
       <span class="spacer"></span>
       <button class="timerbtn" data-plmv="${ix}" data-dir="-1" ${ix===0?'disabled':''} title="Move up">▲</button>
       <button class="timerbtn" data-plmv="${ix}" data-dir="1" ${ix===items.length-1?'disabled':''} title="Move down">▼</button>
       <button class="danger" data-pldel="${ix}" title="Remove">🗑</button>`;
     plList.appendChild(row);
   });
-  const doneN=isT?items.filter(it=>plTicked(it.id)).length:0;
+  const doneN=items.filter(it=>plTicked(it.id)).length;
   const pct=items.length?Math.round(doneN/items.length*100):0;
-  plProg.innerHTML=(isT&&items.length)?`
+  plProg.innerHTML=items.length?`
     <div class="wbar" style="margin-top:12px"><i style="width:${pct}%"></i></div>
     <div class="wbartxt">${doneN} of ${items.length} done today (${pct}%) — ticks reset at midnight</div>`:'';
   renderTodo();
@@ -1985,42 +2006,19 @@ function renderTodo(){
   todoCount.textContent=T.length?`${T.length-dn} open • ${dn} completed`:'';
 }
 
-plDays.onclick=e=>{const b=e.target.closest('[data-plday]');if(!b)return;
-  plDay=+b.dataset.plday;localStorage.setItem(PDKEY,plDay);timeEditIx=null;renderPlanner();SFX.click();};
-
-/* ===== Copy a routine to other days (or ☀️ Every day) =====
-   Items get NEW ids per target — sharing ids would link their ticks together. */
-const plTarget=v=>v===7?db.planner.daily:db.planner.days[v];
-const plLabel=v=>v===7?'☀️ Every day':NAMES[v];
-function renderPlCopy(){
-  const opts=[['8','All days (weekdays + Daily)'],['9','All weekdays (Sat–Fri)'],['7','☀️ Every day']]
-    .concat(NAMES.map((n,i)=>[String(i),n]))
-    .filter(([v])=>+v!==plDay);
-  plCopyTo.innerHTML=opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
-}
-plCopyBtn.onclick=()=>{
-  const src=plSel();
-  if(!src.length){SFX.error();toast('⚠️ Nothing to copy — this list is empty.');return;}
-  const t=+plCopyTo.value;
-  const targets=(t===8?[0,1,2,3,4,5,6,7]:t===9?[0,1,2,3,4,5,6]:t===7?[7]:[t])
-    .filter(v=>v!==plDay);
-  if(!targets.length){SFX.error();toast('⚠️ That is the day you are already on.');return;}
-  const busy=targets.filter(v=>plTarget(v).length);
-  const label=targets.length>1?(t===8?'all days':'all weekdays'):plLabel(targets[0]);
-  if(busy.length&&!confirm(`Replace the routine on ${busy.map(plLabel).join(', ')}?`))return;
-  targets.forEach(v=>{
-    const arr=plTarget(v);
-    arr.length=0;
-    src.forEach(it=>arr.push({id:uid(),time:it.time,title:it.title}));
-  });
-  save();renderPlanner();SFX.add();
-  toast(`📋 Routine copied to ${label}`);
+plReset.onclick=()=>{
+  if(!confirm('Replace your Daily routine with the default? Your current Daily items and their completion ticks will be removed. Other data will not be changed.'))return;
+  const ids=new Set(plSel().map(it=>it.id));
+  Object.values(db.rlog).forEach(log=>{if(log&&typeof log==='object')ids.forEach(id=>delete log[id]);});
+  db.planner.daily=defaultRoutine();
+  db.planner.dailyOnly=true;
+  timeEditIx=null;save();renderPlanner();SFX.add();toast('🔄 Default daily routine restored');
 };
 
 plAdd.onclick=()=>{
   const t=plTask.value.trim().slice(0,80);
   if(!t){SFX.error();toast('⚠️ Enter a routine item.');return;}
-  plSel().push({id:uid(),time:plTime.value.trim().slice(0,10),title:t});
+  plSel().push({id:uid(),time:plTime.value.trim().slice(0,13),title:t});
   plTask.value='';plTime.value='';timeEditIx=null;
   save();renderPlanner();plTask.focus();SFX.add();
 };
@@ -2030,7 +2028,6 @@ plTime.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)plTask.
 plList.addEventListener('click',e=>{
   const chk=e.target.closest('[data-plchk]');
   if(chk){
-    if(plDay!==7&&plDay!==wdToday()){SFX.error();toast('🔒 You can only tick today\'s routine.');return;}
     const it=plSel()[+chk.dataset.plchk];if(!it)return;
     const R=db.rlog[todayKey()]||(db.rlog[todayKey()]={});
     if(R[it.id])delete R[it.id];else R[it.id]=true;
@@ -2051,13 +2048,13 @@ plList.addEventListener('click',e=>{
     [L[a],L[b]]=[L[b],L[a]];save();renderPlanner();SFX.click();return;}
   const d=e.target.closest('[data-pldel]');
   if(d){const L=plSel(),ix=+d.dataset.pldel,it=L[ix];if(!it)return;
-    if(!confirm(`Remove "${it.title}" from ${plDay===7?'Every day':NAMES[plDay]}?`))return;
+    if(!confirm(`Remove "${it.title}" from Daily?`))return;
     L.splice(ix,1);save();renderPlanner();SFX.delete();toast('🗑 Removed from routine');}
 });
 plList.addEventListener('input',e=>{
   if(!e.target.classList.contains('pltime'))return;
   const it=plSel()[+e.target.dataset.i];if(!it)return;
-  it.time=e.target.value.slice(0,10);save();
+  it.time=e.target.value.slice(0,13);save();
 });
 plList.addEventListener('change',e=>{
   if(!e.target.classList.contains('pltime'))return;
@@ -2085,6 +2082,7 @@ function inlineEdit(list,attr,getText,setText){
   });
 }
 inlineEdit(plList,'data-plname',i=>plSel()[i]?plSel()[i].title:null,(i,v)=>plSel()[i].title=v);
+inlineEdit(plList,'data-pldesc',i=>plSel()[i]?plSel()[i].description:null,(i,v)=>plSel()[i].description=v);
 inlineEdit(todoList,'data-tname',i=>db.planner.todo[i]?db.planner.todo[i].text:null,(i,v)=>db.planner.todo[i].text=v);
 
 /* ===== Counters: tap milestones (10, 20, 30…) as you reach them.
@@ -2242,7 +2240,7 @@ todoClear.onclick=()=>{
 
 bindNag();paintNag();
 gcSnapshots();
-const BUILD='v27 • 2026-09-20';
+const BUILD='v28 • 2026-12-11';
 try{
   buildTag.textContent='Build '+BUILD;
   // Show only the file name, never the whole URL (preview links are huge tokens).
