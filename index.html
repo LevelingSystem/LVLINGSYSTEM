@@ -206,32 +206,39 @@
   .tabs button{flex:1;background:transparent;color:var(--muted);font-weight:bold;min-height:42px;border-radius:10px;font-size:13px;padding:6px 4px;white-space:nowrap}
   @media(max-width:480px){.tabs{gap:3px;padding:4px;flex-wrap:wrap}.tabs button{font-size:10.5px;padding:6px 2px;flex:1 1 30%}}
   .tabs button.on{background:var(--btn);color:var(--btnTxt)}
-  .nbgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-  @media(max-width:560px){.nbgrid{grid-template-columns:1fr 1fr}}
-  .nb{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;
-    transition:.15s;position:relative;overflow:hidden}
-  .nb:hover{border-color:var(--accent2);transform:translateY(-2px)}
-  .nb:active{transform:scale(.98)}
-  .nb .ic{font-size:22px}
-  .nb .t{font-size:15px;font-weight:bold;margin:6px 0 3px;word-break:break-word}
-  .nb .pv{font-size:11px;color:var(--muted);line-height:1.6;max-height:34px;overflow:hidden}
-  .nb .mt{font-size:10px;color:var(--muted);margin-top:8px;opacity:.8}
-  .nbnew{border-style:dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    color:var(--accent);min-height:110px;font-weight:bold;font-size:14px;gap:4px}
-  #nbEditor textarea{width:100%;min-height:52vh;resize:vertical;background:var(--fld);color:var(--txt);
-    border:1px solid var(--line);border-radius:12px;padding:13px;font:inherit;font-size:15.5px;
-    line-height:1.85;outline:none}
-  #nbEditor textarea:focus{border-color:var(--accent2)}
-  #nbTitleIn{flex:1;min-width:140px;font-weight:bold;font-size:16px}
-  .saved{font-size:11px;color:var(--accent);opacity:0;transition:.3s}
-  .saved.on{opacity:1}
-
-  .nbact{position:absolute;top:8px;right:8px;display:flex;gap:4px;z-index:2}
+  .notes-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+  .notes-head h2{font-size:19px;margin:0 0 4px}
+  .notes-sub,.notes-count{font-size:12px;color:var(--muted);line-height:1.6}
+  .notes-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .notes-tools input{flex:1 1 180px;min-width:0}
+  .notes-search{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+  .notes-search input{flex:1;min-width:0}
+  .nbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .nb{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;
+    transition:border-color .15s,transform .15s;position:relative;min-width:0;display:flex;flex-direction:column;min-height:155px}
+  .nb:hover,.nb:focus-visible{border-color:var(--accent2);outline:none}
+  .nb:hover{transform:translateY(-2px)}
+  .nb .ic{font-size:22px;line-height:1.2;padding-right:84px}
+  .nb .t{font-size:15px;font-weight:bold;margin:12px 0 5px;overflow-wrap:anywhere}
+  .nb .pv{font-size:12px;color:var(--muted);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;
+    -webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+  .nb .mt{font-size:11px;color:var(--muted);margin-top:auto;padding-top:12px}
+  .nbact{position:absolute;top:12px;right:12px;display:flex;gap:5px}
+  .nbact button{width:34px;height:34px;padding:0;border-radius:9px;background:var(--fld);color:var(--txt);border:1px solid var(--line)}
+  .nbact button:hover{border-color:var(--accent2)}
+  .nbact button.del:hover{border-color:#ef4444}
   .iconbtn{width:30px;height:30px;border-radius:9px;background:var(--fld);border:1px solid var(--line);
     display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer}
   .iconbtn:active{transform:scale(.88)}
-  .iconbtn.del:hover{border-color:#ef4444}
-  .nb .ic{margin-top:4px}
+  #nbEditor textarea{width:100%;min-height:52vh;resize:vertical;background:var(--fld);color:var(--txt);
+    border:1px solid var(--line);border-radius:12px;padding:15px;font:inherit;font-size:16px;
+    line-height:1.85;outline:none}
+  #nbEditor textarea:focus{border-color:var(--accent2)}
+  #nbTitleIn{flex:1;min-width:140px;font-weight:bold;font-size:16px}
+  .saved{font-size:12px;color:var(--accent);white-space:nowrap}
+  .saved.error{color:var(--warn)}
+  .notes-editor-foot{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  @media(max-width:520px){.nbgrid{grid-template-columns:1fr}.notes-search{flex-wrap:wrap}}
 
   .sechead{font-size:14px;font-weight:bold;margin-bottom:8px}
   .secnote{font-size:11.5px;color:var(--muted);line-height:1.7;margin-bottom:11px}
@@ -510,31 +517,36 @@
 
   </div>
 
-  <!-- ===== Notes: notebook list ===== -->
+  <!-- ===== Notes ===== -->
   <div id="nbList" class="hide">
-    <div class="card row" style="gap:8px">
-      <input id="nbName" placeholder="Note title (e.g. Rules, Life, Diet)" style="flex:1;min-width:170px"
-        autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="enter">
-      <button id="nbAdd">➕ Add note</button>
+    <div class="card">
+      <div class="notes-head"><div><h2>📒 Your notes</h2>
+        <div class="notes-sub">A quiet space for ideas, plans and anything worth remembering.</div></div>
+        <span class="tag t">Saved on this device</span></div>
+      <div class="notes-tools">
+        <input id="nbName" aria-label="New note title" placeholder="Give your note a title…" maxlength="120"
+          autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="enter" dir="auto">
+        <button id="nbAdd">＋ New note</button>
+      </div>
     </div>
-    <div class="card row">
-      <input id="nbSearch" placeholder="🔎 Search notes…" style="flex:1">
+    <div class="notes-search">
+      <input id="nbSearch" type="search" aria-label="Search notes" placeholder="🔎 Search titles and notes…" dir="auto">
+      <span class="notes-count" id="nbCount" aria-live="polite"></span>
     </div>
     <div class="nbgrid" id="nbGrid"></div>
   </div>
 
-  <!-- ===== Notes: editor ===== -->
   <div id="nbEditor" class="hide">
     <div class="card row topbar" style="justify-content:space-between">
-      <button class="ghost" id="nbBack">‹ Back</button>
-      <input id="nbTitleIn" placeholder="Title">
-      <span class="saved" id="nbSaved">✔ Saved</span>
+      <button class="ghost" id="nbBack">‹ All notes</button>
+      <input id="nbTitleIn" aria-label="Note title" placeholder="Title" maxlength="120" dir="auto">
+      <span class="saved" id="nbSaved" aria-live="polite">Saved on this device</span>
     </div>
     <div class="card">
-      <textarea id="nbBody" placeholder="Write anything here…"></textarea>
-      <div class="row" style="margin-top:12px;justify-content:space-between">
+      <textarea id="nbBody" aria-label="Note content" placeholder="Start writing…" dir="auto"></textarea>
+      <div class="notes-editor-foot">
+        <span class="notes-sub" id="nbMeta"></span>
         <button class="danger" id="nbDel">🗑 Delete note</button>
-        <span style="font-size:11px;color:var(--muted)" id="nbMeta"></span>
       </div>
     </div>
   </div>
@@ -775,6 +787,7 @@ if(!db.log||typeof db.log!=='object'||Array.isArray(db.log))db.log={};
 if(!db.snap||typeof db.snap!=='object'||Array.isArray(db.snap))db.snap={};
 if(!db.prs||typeof db.prs!=='object'||Array.isArray(db.prs))db.prs={};
 if(!Array.isArray(db.notes))db.notes=[];
+db.notes=db.notes.filter(n=>n&&typeof n==='object'&&!Array.isArray(n));
 /* Planner fields were added in v13 — old saves simply don't have them. */
 if(!db.planner||typeof db.planner!=='object'||Array.isArray(db.planner))db.planner={days:null,todo:null};
 if(!Array.isArray(db.planner.days)||db.planner.days.length!==7)db.planner.days=[[],[],[],[],[],[],[]];
@@ -827,8 +840,8 @@ db.plan.forEach(d=>d.forEach(e=>{
   e.pr    = Math.min(100000,Math.max(0,+e.pr||0));
 }));
 const save=()=>{
-  try{ localStorage.setItem(KEY,JSON.stringify(db)); }
-  catch(e){ try{toast('⚠️ Could not save — device storage is full.');}catch(_){ } }
+  try{ localStorage.setItem(KEY,JSON.stringify(db)); return true; }
+  catch(e){ try{toast('⚠️ Could not save — check device storage.');}catch(_){ } return false; }
 };
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -1293,6 +1306,7 @@ fileIn.onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileRea
     if(!db.done||typeof db.done!=='object'||Array.isArray(db.done))db.done={};
     Object.keys(db.done).forEach(k=>{if(db.done[k]!==true||!/^\d{4}-\d{2}-\d{2}$/.test(k))delete db.done[k];});
     if(!Array.isArray(db.notes))db.notes=[];
+    db.notes=db.notes.filter(n=>n&&typeof n==='object'&&!Array.isArray(n));
     if(!db.snap||typeof db.snap!=='object')db.snap={};
     if(!db.prs||typeof db.prs!=='object')db.prs={};
     if(!db.planner||typeof db.planner!=='object'||Array.isArray(db.planner))db.planner={days:null,todo:null};
@@ -1370,6 +1384,7 @@ const show=el=>el.classList.remove('hide');
 const hideEl=el=>el.classList.add('hide');
 
 function switchTab(t){
+  if(nbCur!==null)saveNb();
   nbCur=null;current=null;
   [weekView,dayView,nbList,nbEditor,setView,repView,plView,ctView].forEach(hideEl);
   tabWorkout.classList.toggle('on',t==='w');
@@ -1796,44 +1811,46 @@ resetAll.onclick=()=>{
 };
 
 const ICONS=['📌','📋','💡','🎯','🍎','🧠','💬','⭐','🔥','📖'];
+const noteWords=body=>{const t=String(body||'').trim();return t?t.split(/\s+/).length:0;};
+function noteDate(date,options){
+  if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date))return '';
+  try{return jal(date,options);}catch(_){return '';}
+}
 function renderNotes(){
   nbGrid.innerHTML='';
-  const q=(nbSearch.value||'').trim().toLowerCase();
+  const q=(nbSearch.value||'').trim().toLocaleLowerCase();
   let shown=0;
   db.notes.forEach((n,i)=>{
-    if(q && !((n.title||'').toLowerCase().includes(q) || (n.body||'').toLowerCase().includes(q))) return;
+    const title=String(n.title||'Untitled'),body=String(n.body||'');
+    if(q&&!title.toLocaleLowerCase().includes(q)&&!body.toLocaleLowerCase().includes(q))return;
     shown++;
     const el=document.createElement('div');
-    el.className='nb';
+    el.className='nb';el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label','Open note: '+title);
+    const date=noteDate(n.date,{day:'numeric',month:'short'}),words=noteWords(body);
     el.innerHTML=`<div class="nbact">
-        <span class="iconbtn" data-ren="${i}" title="Rename">✏️</span>
-        <span class="iconbtn del" data-rm="${i}" title="Delete">🗑</span>
+        <button type="button" data-ren="${i}" aria-label="Rename note" title="Rename">✏️</button>
+        <button type="button" class="del" data-rm="${i}" aria-label="Delete note" title="Delete">🗑</button>
       </div>
-      <div class="ic">${n.icon||'📝'}</div>
-      <div class="t">${esc(n.title)}</div>
-      <div class="pv">${esc((n.body||'').slice(0,90))||'<i>Empty…</i>'}</div>
-      <div class="mt">${n.body?(n.body.trim().split(/\s+/).length+' words'):'no content'}${n.date?' • '+jal(n.date,{day:'numeric',month:'short'}):''}</div>`;
+      <div class="ic">${esc(n.icon||'📝')}</div>
+      <div class="t" dir="auto">${esc(title)}</div>
+      <div class="pv" dir="auto">${esc(body.slice(0,200))||'<i>Nothing written yet</i>'}</div>
+      <div class="mt">${words} ${words===1?'word':'words'}${date?' • '+esc(date):''}</div>`;
     el.onclick=ev=>{
-      const r=ev.target.closest('[data-ren]'), d=ev.target.closest('[data-rm]');
-      if(r){ev.stopPropagation();renameNb(+r.dataset.ren);return;}
-      if(d){ev.stopPropagation();deleteNb(+d.dataset.rm);return;}
+      const r=ev.target.closest('[data-ren]'),d=ev.target.closest('[data-rm]');
+      if(r){renameNb(+r.dataset.ren);return;}
+      if(d){deleteNb(+d.dataset.rm);return;}
       openNb(i);
     };
+    el.onkeydown=ev=>{if(ev.target===el&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();openNb(i);}};
     nbGrid.appendChild(el);
   });
+  nbCount.textContent=q?`${shown} of ${db.notes.length} notes`:`${db.notes.length} ${db.notes.length===1?'note':'notes'}`;
   if(!shown) nbGrid.innerHTML=`<div class="empty" style="grid-column:1/-1">${
-    q?'No notes match your search.':'No notes yet — add one above.'}</div>`;
+    q?'No notes match your search.':'No notes yet — create one above.'}</div>`;
 }
-
-let pendingDel=null;
 function deleteNb(i){
-  if(pendingDel===i){
-    const t=db.notes[i].title;
-    db.notes.splice(i,1);pendingDel=null;save();renderNotes();SFX.delete();toast('🗑 Deleted "'+t+'"');
-    return;
-  }
-  pendingDel=i;SFX.error();toast('⚠️ Tap 🗑 again to delete "'+db.notes[i].title+'"');
-  clearTimeout(deleteNb.t);deleteNb.t=setTimeout(()=>pendingDel=null,3200);
+  const n=db.notes[i];if(!n||!confirm(`Delete "${n.title}"? This cannot be undone.`))return;
+  db.notes.splice(i,1);save();renderNotes();SFX.delete();toast('🗑 Note deleted');
 }
 function renameNb(i){
   renIx=i;renInput.value=db.notes[i].title;
@@ -1843,51 +1860,51 @@ function renameNb(i){
 let renIx=null;
 function closeRen(){renModal.classList.add('hide');renIx=null;}
 renSave.onclick=()=>{
-  if(renIx===null)return;
-  const t=renInput.value.trim();
+  if(renIx===null||!db.notes[renIx])return;
+  const t=renInput.value.trim().slice(0,120);
   if(!t){SFX.error();toast('⚠️ Title cannot be empty.');return;}
-  db.notes[renIx].title=t;db.notes[renIx].date=todayKey();
-  save();renderNotes();closeRen();SFX.add();toast('✏️ Renamed to "'+t+'"');
+  if(db.notes[renIx].title!==t){db.notes[renIx].title=t;db.notes[renIx].date=todayKey();save();}
+  renderNotes();closeRen();SFX.add();toast('✏️ Note renamed');
 };
 renCancel.onclick=()=>{closeRen();SFX.back();};
 renModal.addEventListener('click',e=>{if(e.target===renModal){closeRen();SFX.back();}});
 renInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)renSave.click();});
 
 nbAdd.onclick=()=>{
-  const t=nbName.value.trim();
-  if(!t){SFX.error();toast('⚠️ Enter a note title.');return;}
+  const t=nbName.value.trim().slice(0,120);
+  if(!t){SFX.error();toast('⚠️ Enter a note title.');nbName.focus();return;}
   db.notes.push({title:t,body:'',icon:ICONS[db.notes.length%ICONS.length],date:todayKey()});
-  nbName.value='';save();renderNotes();SFX.add();toast('📒 Note "'+t+'" created');
+  nbName.value='';nbSearch.value='';const saved=save();renderNotes();SFX.add();openNb(db.notes.length-1,saved);
 };
 nbName.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)nbAdd.click();});
 nbSearch.addEventListener('input',renderNotes);
 
-function openNb(i){
-  nbCur=i;const n=db.notes[i];
-  nbTitleIn.value=n.title;nbBody.value=n.body||'';
-  nbMeta.textContent=n.date?('Last edited: '+jal(n.date,{day:'numeric',month:'long',year:'numeric'})):'';
+function updateNbMeta(n){
+  const date=noteDate(n.date,{day:'numeric',month:'long',year:'numeric'}),words=noteWords(nbBody.value);
+  nbMeta.textContent=`${words} ${words===1?'word':'words'}`+(date?' • Last edited: '+date:'');
+}
+function openNb(i,saved=true){
+  const n=db.notes[i];if(!n)return;
+  nbCur=i;nbTitleIn.value=n.title||'Untitled';nbBody.value=n.body||'';
+  nbSaved.classList.toggle('error',!saved);nbSaved.textContent=saved?'Saved on this device':'Could not save';updateNbMeta(n);
   hideEl(nbList);show(nbEditor);SFX.open();scrollTo(0,0);
 }
-function flashSaved(){nbSaved.classList.add('on');clearTimeout(flashSaved.t);
-  flashSaved.t=setTimeout(()=>nbSaved.classList.remove('on'),1200);}
 function saveNb(){
-  if(nbCur===null)return;
-  const n=db.notes[nbCur];
-  n.title=nbTitleIn.value.trim()||'Untitled';
-  n.body=nbBody.value;n.date=todayKey();
-  save();flashSaved();
+  if(nbCur===null||!db.notes[nbCur])return;
+  const n=db.notes[nbCur],title=nbTitleIn.value.trim()||'Untitled',body=nbBody.value;
+  if((n.title||'Untitled')!==title||(n.body||'')!==body){n.title=title;n.body=body;n.date=todayKey();}
+  const saved=save();
+  nbSaved.classList.toggle('error',!saved);nbSaved.textContent=saved?'Saved on this device':'Could not save';
+  updateNbMeta(n);
 }
-let nbT;
-[nbTitleIn,nbBody].forEach(el=>el.addEventListener('input',()=>{clearTimeout(nbT);nbT=setTimeout(saveNb,400);}));
+/* Save on every edit so switching tabs, reloading or closing immediately does
+   not lose the last characters while a debounce timer is still pending. */
+[nbTitleIn,nbBody].forEach(el=>el.addEventListener('input',saveNb));
 nbBack.onclick=()=>{saveNb();nbCur=null;hideEl(nbEditor);show(nbList);renderNotes();SFX.back();};
-let delArmed=false;
 nbDel.onclick=()=>{
-  if(nbCur===null)return;
-  if(!delArmed){delArmed=true;nbDel.textContent='🗑 Tap again to confirm';SFX.error();
-    clearTimeout(nbDel.t);nbDel.t=setTimeout(()=>{delArmed=false;nbDel.textContent='🗑 Delete note';},3200);return;}
-  const t=db.notes[nbCur].title;
-  db.notes.splice(nbCur,1);nbCur=null;delArmed=false;nbDel.textContent='🗑 Delete note';save();
-  hideEl(nbEditor);show(nbList);renderNotes();SFX.delete();toast('🗑 Deleted "'+t+'"');
+  if(nbCur===null||!db.notes[nbCur]||!confirm(`Delete "${db.notes[nbCur].title}"? This cannot be undone.`))return;
+  db.notes.splice(nbCur,1);nbCur=null;save();
+  hideEl(nbEditor);show(nbList);renderNotes();SFX.delete();toast('🗑 Note deleted');
 };
 
 
@@ -2240,7 +2257,7 @@ todoClear.onclick=()=>{
 
 bindNag();paintNag();
 gcSnapshots();
-const BUILD='v28 • 2026-12-11';
+const BUILD='v29 • 2026-12-11';
 try{
   buildTag.textContent='Build '+BUILD;
   // Show only the file name, never the whole URL (preview links are huge tokens).
